@@ -1,12 +1,13 @@
 <script lang="ts">
   // The play screen. All game rules live in game/state.ts; this component turns gestures into actions.
   import { untrack } from 'svelte';
-  import { CHARACTERS, faceUrl } from '../data/characters';
   import { clueText } from '../engine/clues';
   import type { Puzzle } from '../engine/types';
   import { allPlaced, apply, newGame, type Action, type GameState, type Mode } from '../game/state';
   import Board from './Board.svelte';
+  import { castOf } from './cast';
   import ClueDrawer from './ClueDrawer.svelte';
+  import { formatTime } from './format';
   import { LEVEL_NAMES } from './labels';
   import { roomTint } from './palette';
   import Sprites from './Sprites.svelte';
@@ -18,8 +19,10 @@
     initial?: GameState | null;
     onchange?: (s: GameState) => void;
     onwin?: (s: GameState) => void;
+    /** Each wrong accusation (the streak is lost at once). */
+    onfail?: (s: GameState) => void;
   }
-  let { puzzle, initial = null, onchange, onwin }: Props = $props();
+  let { puzzle, initial = null, onchange, onwin, onfail }: Props = $props();
 
   // The parent re-creates this component for another puzzle, so the first values are the ones to keep.
   let game = $state.raw(untrack(() => initial ?? newGame(puzzle)));
@@ -27,14 +30,7 @@
   let errorShown = $state(false);
   let errorTimer: ReturnType<typeof setTimeout> | undefined;
 
-  const byId = new Map(CHARACTERS.map((c) => [c.id, c]));
-  // A saved game may name a character a later version no longer has: show the id, without a face.
-  const cast = $derived(
-    puzzle.people.map((id) => {
-      const c = byId.get(id);
-      return { name: c?.name ?? id, gender: c?.gender ?? ('m' as const), face: c ? faceUrl(id) : '' };
-    }),
-  );
+  const cast = $derived(castOf(puzzle));
   const names = $derived(cast.map((c) => c.name));
   const faces = $derived(cast.map((c) => c.face));
   const texts = $derived(
@@ -54,7 +50,10 @@
     onchange?.(game);
     if (a.type === 'accuse') {
       if (game.outcome === 'won') onwin?.(game);
-      else flashError();
+      else {
+        onfail?.(game);
+        flashError();
+      }
     }
   }
 
@@ -102,13 +101,6 @@
       clearTimeout(errorTimer);
     };
   });
-
-  function clock(ms: number): string {
-    const s = Math.floor(ms / 1000);
-    const two = (x: number) => String(x).padStart(2, '0');
-    const h = Math.floor(s / 3600);
-    return (h ? `${h}:` : '') + `${two(Math.floor(s / 60) % 60)}:${two(s % 60)}`;
-  }
 </script>
 
 <Sprites />
@@ -116,7 +108,7 @@
   <div class="top">
     <a class="back" href="#/" aria-label="Retour">‹</a>
     <span class="lvl">{LEVEL_NAMES[puzzle.level].toUpperCase()} · {size}×{size}</span>
-    <span class="clock">{clock(game.elapsedMs)}</span>
+    <span class="clock">{formatTime(game.elapsedMs)}</span>
   </div>
   <h1 class="ttl">{puzzle.title}</h1>
   <p class="sub">Qui a tué {names[puzzle.victim]}&nbsp;?</p>

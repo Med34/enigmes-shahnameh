@@ -30,7 +30,8 @@
     position: absolute;
     right: 2px;
     top: 50%;
-    transform: translateY(-50%);
+    /* A little above centre: the S stays clear of the board's outer frame, the N of the clock. */
+    transform: translateY(calc(-50% - 4px));
     width: 44px;
     height: 44px;
     pointer-events: none;

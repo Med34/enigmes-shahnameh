@@ -72,7 +72,7 @@ describe('clueText', () => {
     expect(clueText({ kind: 'inRoom', room: 0 }, 1, ctx)).toBe('Le corps a été retrouvé dans le hammam.');
     expect(clueText({ kind: 'alone' }, 2, ctx)).toBe("J'étais seule dans ma pièce.");
     expect(clueText({ kind: 'onObject', object: 'cushion' }, 2, ctx)).toBe("J'étais assise sur un coussin.");
-    expect(clueText({ kind: 'direction', other: 0, dir: 'south' }, 2, ctx)).toBe("J'étais au sud d'Afrasiyab.");
+    expect(clueText({ kind: 'direction', other: 0, dir: 'south' }, 2, ctx)).toBe("J'étais plus au sud qu'Afrasiyab.");
     expect(clueText({ kind: 'sameRoomAs', other: 3 }, 2, ctx)).toBe("J'étais dans la même pièce qu'Esfandiyar.");
     expect(clueText({ kind: 'besideObject', object: 'altar' }, 0, ctx)).toBe("J'étais juste à côté de l'autel du feu.");
     expect(clueText({ kind: 'and', parts: [{ kind: 'inRoom', room: 3 }, { kind: 'notOnObject', object: 'rug' }] }, 2, ctx))
@@ -85,8 +85,8 @@ describe('clueText', () => {
     expect(clueText({ kind: 'alone' }, 3, ctx)).toBe("J'étais seul dans ma pièce.");
     expect(clueText({ kind: 'notOnObject', object: 'cushion' }, 3, ctx)).toBe("Je n'étais pas sur un coussin.");
     expect(clueText({ kind: 'notSameRoomAs', other: 2 }, 0, ctx)).toBe("Je n'étais pas dans la même pièce que Tahmineh.");
-    expect(clueText({ kind: 'direction', other: 3, dir: 'east' }, 0, ctx)).toBe("J'étais à l'est d'Esfandiyar.");
-    expect(clueText({ kind: 'direction', other: 2, dir: 'west' }, 0, ctx)).toBe("J'étais à l'ouest de Tahmineh.");
+    expect(clueText({ kind: 'direction', other: 3, dir: 'east' }, 0, ctx)).toBe("J'étais plus à l'est qu'Esfandiyar.");
+    expect(clueText({ kind: 'direction', other: 2, dir: 'west' }, 0, ctx)).toBe("J'étais plus à l'ouest que Tahmineh.");
     expect(clueText({ kind: 'corner' }, 0, ctx)).toBe("J'étais dans un coin.");
     expect(clueText({ kind: 'edge' }, 2, ctx)).toBe("J'étais contre un mur extérieur.");
     expect(clueText({ kind: 'and', parts: [{ kind: 'inRoom', room: 3 }, { kind: 'besideObject', object: 'column' }] }, 2, ctx))
@@ -94,14 +94,14 @@ describe('clueText', () => {
   });
 
   it('does not elide before an H', () => {
-    expect(clueText({ kind: 'direction', other: 1, dir: 'north' }, 0, ctx)).toBe("J'étais au nord de Hajir.");
+    expect(clueText({ kind: 'direction', other: 1, dir: 'north' }, 0, ctx)).toBe("J'étais plus au nord que Hajir.");
     expect(clueText({ kind: 'sameRoomAs', other: 1 }, 0, ctx)).toBe("J'étais dans la même pièce que Hajir.");
   });
 
   it('turns the victim clue into the passive', () => {
     expect(clueText({ kind: 'notOnObject', object: 'rug' }, 1, ctx)).toBe("Le corps n'a pas été retrouvé sur un tapis.");
     expect(clueText({ kind: 'onObject', object: 'cushion' }, 1, ctx)).toBe('Le corps a été retrouvé sur un coussin.');
-    expect(clueText({ kind: 'direction', other: 0, dir: 'south' }, 1, ctx)).toBe("Le corps a été retrouvé au sud d'Afrasiyab.");
+    expect(clueText({ kind: 'direction', other: 0, dir: 'south' }, 1, ctx)).toBe("Le corps a été retrouvé plus au sud qu'Afrasiyab.");
     expect(clueText({ kind: 'and', parts: [{ kind: 'inRoom', room: 0 }, { kind: 'notOnObject', object: 'rug' }] }, 1, ctx))
       .toBe('Le corps a été retrouvé dans le hammam, mais pas sur un tapis.');
   });

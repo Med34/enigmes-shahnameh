@@ -133,7 +133,6 @@ const NOUNS: Record<ObjectKind, Noun> = {
 
 /** Elision before a vowel. Persian names starting with H (Hajir, Houman…) take an aspirated h: no elision. */
 const startsWithVowel = (w: string) => /^[aeiouàâäéèêëîïôöûü]/i.test(w);
-const de = (w: string) => (startsWithVowel(w) ? `d'${w}` : `de ${w}`);
 const que = (w: string) => (startsWithVowel(w) ? `qu'${w}` : `que ${w}`);
 
 /** "de l'autel du feu" / "du bassin" / "de la colonne" when there is at most one; "d'un bassin" otherwise. */
@@ -145,7 +144,8 @@ function besideObject(kind: ObjectKind, layout: Layout): string {
   return feminine ? `de la ${word}` : `du ${word}`;
 }
 
-const DIRS: Record<Dir, string> = { north: 'au nord', south: 'au sud', east: "à l'est", west: "à l'ouest" };
+/** Comparatives: « plus au sud que Rostam » is any row below his, not only the cell just below. */
+const DIRS: Record<Dir, string> = { north: 'plus au nord', south: 'plus au sud', east: "plus à l'est", west: "plus à l'ouest" };
 
 interface Predicate {
   negative: boolean;
@@ -172,7 +172,7 @@ function predicate(clue: Exclude<Clue, { kind: 'and' }>, speaker: number, ctx: T
       return { negative: clue.kind === 'notSameRoomAs', phrase: `dans la même pièce ${que(name(clue.other))}` };
     case 'direction': {
       const target = name(clue.other);
-      return { negative: false, phrase: `${DIRS[clue.dir]} ${de(target)}` };
+      return { negative: false, phrase: `${DIRS[clue.dir]} ${que(target)}` };
     }
     case 'alone':
       return { negative: false, phrase: passive ? 'seul dans sa pièce' : `seul${e} dans ma pièce` };

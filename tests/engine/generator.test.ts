@@ -5,7 +5,7 @@ import { generatePuzzle } from '../../src/engine/generator';
 import { neighbours4 } from '../../src/engine/grid';
 import { LEVELS } from '../../src/engine/levels';
 import { rate } from '../../src/engine/logic';
-import type { Clue, Puzzle } from '../../src/engine/types';
+import type { Clue, Level, Puzzle } from '../../src/engine/types';
 import { isWalkable } from '../helpers';
 
 const IDS = Array.from({ length: 30 }, (_, i) => `c${i}`);
@@ -36,6 +36,39 @@ describe.each(['medium', 'hard', 'expert'] as const)('%s', (level) => {
 
   it('is deterministic', () => expect(generatePuzzle(level, 7, IDS)).toEqual(generatePuzzle(level, 7, IDS)));
 });
+
+/** Seeds whose puzzles gave the murderer away before the fix (found by sampling 40 seeds per level). */
+const GIVEAWAY_SEEDS: [Level, number[]][] = [
+  ['medium', [1, 11, 21, 27, 28]],
+  ['hard', [4, 10, 32]],
+  ['expert', [6]],
+];
+
+it('no clue puts someone in the same room as the victim: it would name the murderer', () => {
+  for (const [level, seeds] of GIVEAWAY_SEEDS) {
+    for (const seed of seeds) {
+      const p = generatePuzzle(level, seed, IDS);
+      p.clues.forEach((c, person) => {
+        const named = c.kind === 'sameRoomAs' && (person === p.victim || c.other === p.victim);
+        expect(named, `${level}-${seed} person ${person}`).toBe(false);
+      });
+    }
+  }
+}, 120_000);
+
+it('no suspect names the room the victim names: the two testimonies would give the murderer away', () => {
+  const roomOf = (c: Clue): number | null => (c.kind === 'inRoom' ? c.room : c.kind === 'and' ? roomOf(c.parts[0]) : null);
+  for (const [level, seeds] of GIVEAWAY_SEEDS) {
+    for (const seed of seeds) {
+      const p = generatePuzzle(level, seed, IDS);
+      const room = roomOf(p.clues[p.victim]);
+      if (room === null) continue;
+      p.clues.forEach((c, person) => {
+        if (person !== p.victim) expect(roomOf(c), `${level}-${seed} person ${person}`).not.toBe(room);
+      });
+    }
+  }
+}, 120_000);
 
 it('beside clues never reach through a wall', () => {
   // Checked on the layout directly, not through holds(): the object must touch the speaker's cell inside its room.

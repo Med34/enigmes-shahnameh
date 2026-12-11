@@ -1,7 +1,7 @@
 // Puzzle generator. A secret solution is drawn first; every person then gets one true clue. The draft is made
 // unique (repair), then the clues are weakened while the puzzle stays unique, solvable without guessing and no
 // harder than the level allows. Only puzzles whose rating falls in the level's tier band are returned.
-import { holds, trueClues } from './clues';
+import { givesAwayMurderer, holds, namesMurderer, trueClues } from './clues';
 import { countSolutions, findSolutions } from './exact';
 import { generateLayout } from './layout';
 import { LEVELS } from './levels';
@@ -118,8 +118,11 @@ function makeClues(
     const scored = trueClues(p, solution, layout).map((clue) => ({ clue, strength: strengthOf(clue, p, solution, layout) }));
     // An 'and' clue that fits as many cells as its room part says nothing more, and reads oddly
     // (« J'étais au hammam, mais pas sur un tapis. » in a hammam without rugs).
+    // A clue that names the murderer would spoil the accusation.
     const useful = scored.filter(
-      (s) => s.clue.kind !== 'and' || s.strength < strengthOf(s.clue.parts[0], p, solution, layout),
+      (s) =>
+        !namesMurderer(s.clue, p, victim) &&
+        (s.clue.kind !== 'and' || s.strength < strengthOf(s.clue.parts[0], p, solution, layout)),
     );
     // Shuffled, then stably sorted strongest first: ties are broken at random.
     return rng.shuffle(useful).sort((a, b) => a.strength - b.strength);
@@ -129,6 +132,7 @@ function makeClues(
   const core = (): PuzzleCore => ({ layout, victim, clues: chosen.map((s) => s.clue) });
 
   if (!repair(layout, solution, chosen, all, core)) return null;
+  if (givesAwayMurderer(core().clues, victim)) return null;
   let r = rate(core());
   if (!r.solved || r.maxTier > maxTier) return null;
 
@@ -140,7 +144,7 @@ function makeClues(
     for (const s of weaker) {
       chosen[p] = s;
       const c = core();
-      if (countSolutions(c) === 1) {
+      if (!givesAwayMurderer(c.clues, victim) && countSolutions(c) === 1) {
         const rs = rate(c);
         if (rs.solved && rs.maxTier <= maxTier) {
           r = rs;

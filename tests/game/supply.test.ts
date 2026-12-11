@@ -85,3 +85,21 @@ it('warmUp replaces a stale ready puzzle', async () => {
   await flush();
   expect(store.get<Puzzle>(KEYS.ready('medium'))!.id).toBe('fresh');
 });
+
+it('drops a ready puzzle whose clues name the murderer', async () => {
+  const store = createStore(fakeStorage());
+  // In P4 the victim (p1) and the murderer (p0) share room 0: « dans la même pièce que » gives the murderer away.
+  const naming: Puzzle = { ...P4, id: 'naming', clues: P4.clues.map((c, i) => (i === 1 ? { kind: 'sameRoomAs', other: 0 } : c)) };
+  store.set(KEYS.ready('medium'), naming);
+  const s = new PuzzleSupply(store, async () => ({ ...P4, id: 'fresh' }), () => 1);
+  expect((await s.take('medium')).id).toBe('fresh');
+});
+
+it('drops a ready puzzle where a suspect names the room the victim names', async () => {
+  const store = createStore(fakeStorage());
+  // P4: victim p1 and murderer p0 are both in room 0.
+  const clues = P4.clues.map((c, i) => (i === 0 || i === 1 ? { kind: 'inRoom' as const, room: 0 } : c));
+  store.set(KEYS.ready('medium'), { ...P4, id: 'naming', clues });
+  const s = new PuzzleSupply(store, async () => ({ ...P4, id: 'fresh' }), () => 1);
+  expect((await s.take('medium')).id).toBe('fresh');
+});

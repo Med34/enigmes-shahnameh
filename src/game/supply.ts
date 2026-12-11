@@ -1,5 +1,5 @@
 // Keeps one puzzle built ahead per level, saved in the store, so a new game starts at once.
-import { holds } from '../engine/clues';
+import { givesAwayMurderer, holds } from '../engine/clues';
 import { LEVELS } from '../engine/levels';
 import type { Level, Puzzle } from '../engine/types';
 import { KEYS, type Store } from './storage';
@@ -39,12 +39,14 @@ export class PuzzleSupply {
   }
 
   /**
-   * The saved ready puzzle, unless an older version built it under rules that have changed since (one of its
-   * clues no longer holds for its solution): that one is thrown away.
+   * The saved ready puzzle, unless an older version built it under rules that have changed since (a clue no
+   * longer holds for its solution, or the testimonies give the murderer away): that one is thrown away.
    */
   private ready(level: Level): Puzzle | null {
     const p = this.store.get<Puzzle>(KEYS.ready(level));
-    if (p && !p.clues.every((clue, person) => holds(clue, person, p.solution, p.layout))) {
+    const current = (q: Puzzle) =>
+      q.clues.every((clue, person) => holds(clue, person, q.solution, q.layout)) && !givesAwayMurderer(q.clues, q.victim);
+    if (p && !current(p)) {
       this.store.remove(KEYS.ready(level));
       return null;
     }

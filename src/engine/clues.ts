@@ -58,6 +58,31 @@ function besideObjects(cell: number, layout: Layout): Set<ObjectKind> {
   return out;
 }
 
+/**
+ * Whether `clue`, given by `person`, puts someone in the same room as the victim. Only the murderer shares the
+ * victim's room, so such a clue would name the murderer outright: puzzles never use one.
+ */
+export function namesMurderer(clue: Clue, person: number, victim: number): boolean {
+  return clue.kind === 'sameRoomAs' && (person === victim || clue.other === victim);
+}
+
+/** The room a clue places its speaker in (« J'étais dans le hammam », alone or before « mais… »), or null. */
+function roomNamed(clue: Clue): number | null {
+  if (clue.kind === 'inRoom') return clue.room;
+  if (clue.kind === 'and') return roomNamed(clue.parts[0]);
+  return null;
+}
+
+/**
+ * Whether the testimonies give the murderer away before the grid is solved: a clue puts someone in the same
+ * room as the victim, or a suspect names the room the victim's clue names (only the murderer shares it).
+ */
+export function givesAwayMurderer(clues: Clue[], victim: number): boolean {
+  if (clues.some((c, person) => namesMurderer(c, person, victim))) return true;
+  const room = roomNamed(clues[victim]);
+  return room !== null && clues.some((c, person) => person !== victim && roomNamed(c) === room);
+}
+
 const isBorderRow = (cell: number, n: number) => rowOf(cell, n) === 0 || rowOf(cell, n) === n - 1;
 const isBorderCol = (cell: number, n: number) => colOf(cell, n) === 0 || colOf(cell, n) === n - 1;
 

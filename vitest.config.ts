@@ -20,6 +20,7 @@ export default defineConfig({
       },
       {
         plugins: [svelte(), svelteTesting()],
+        define: { __APP_VERSION__: JSON.stringify('test') },
         test: {
           name: 'ui',
           environment: 'jsdom',

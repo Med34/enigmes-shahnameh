@@ -44,6 +44,10 @@ if (!existsSync(swPath)) {
     const re = new RegExp(`url:\\s*["']${url.replace(/[.]/g, '\\.')}["']`);
     if (!re.test(sw)) problems.push(`sw.js: ${url} is not in the precache list`);
   }
+  // « Nouvelle version disponible » sends SKIP_WAITING: the worker must skip waiting on that message,
+  // and only then (anywhere else, an update would take over open pages by itself).
+  if (!/"SKIP_WAITING"[^}]*self\.skipWaiting\(\)/.test(sw)) problems.push('sw.js: no SKIP_WAITING message listener');
+  else if (sw.split('skipWaiting').length !== 2) problems.push('sw.js: skipWaiting() is called outside the SKIP_WAITING listener');
 }
 
 if (problems.length) {

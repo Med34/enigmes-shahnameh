@@ -4,6 +4,7 @@
   import { LEVELS } from '../engine/levels';
   import type { Level } from '../engine/types';
   import { LEVEL_NAMES } from './labels';
+  import { updates } from './updates.svelte';
 
   interface Props {
     /** Levels with a game in progress. */
@@ -24,6 +25,12 @@
     sw?.ready.then(onController);
     return () => sw?.removeEventListener('controllerchange', onController);
   });
+
+  let updating = $state(false);
+  function update() {
+    updating = true;
+    updates.apply?.();
+  }
 </script>
 
 <div class="home" style="--page:url({folioUrl(folio.file)})">
@@ -47,7 +54,11 @@
       <span aria-hidden="true">·</span>
       <a href="#/about">À propos</a>
     </nav>
+    {#if updates.apply}
+      <button class="btn update" disabled={updating} onclick={update}>{updating ? 'Mise à jour…' : 'Nouvelle version disponible'}</button>
+    {/if}
     <p class="badge" class:ok={ready}>{ready ? 'Prêt hors ligne ✓' : 'Préparation…'}</p>
+    <p class="version">Version {__APP_VERSION__}</p>
   </div>
 </div>
 
@@ -116,5 +127,17 @@
   }
   .badge.ok {
     color: var(--lapis);
+  }
+  .update {
+    height: 40px;
+    font-size: 15px;
+    background: var(--title);
+  }
+  .version {
+    margin: -12px 0 0;
+    text-align: center;
+    font-size: 11px;
+    color: var(--muted);
+    opacity: 0.8;
   }
 </style>

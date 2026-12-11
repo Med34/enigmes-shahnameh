@@ -68,3 +68,20 @@ it('a failed background build leaves no reserve, and the next take builds again'
   jobs[3].resolve({ ...P4, id: 'fresh' });
   expect((await taken).id).toBe('fresh');
 });
+
+it('drops a ready puzzle whose clues no longer hold (built by an older version) and builds a fresh one', async () => {
+  const store = createStore(fakeStorage());
+  const stale: Puzzle = { ...P4, id: 'stale', clues: P4.clues.map((c, i) => (i === 2 ? { kind: 'inRoom', room: 0 } : c)) };
+  store.set(KEYS.ready('medium'), stale);
+  const s = new PuzzleSupply(store, async () => ({ ...P4, id: 'fresh' }), () => 1);
+  expect((await s.take('medium')).id).toBe('fresh');
+});
+
+it('warmUp replaces a stale ready puzzle', async () => {
+  const store = createStore(fakeStorage());
+  const stale: Puzzle = { ...P4, id: 'stale', clues: P4.clues.map((c, i) => (i === 2 ? { kind: 'inRoom', room: 0 } : c)) };
+  store.set(KEYS.ready('medium'), stale);
+  new PuzzleSupply(store, async () => ({ ...P4, id: 'fresh' }), () => 1).warmUp();
+  await flush();
+  expect(store.get<Puzzle>(KEYS.ready('medium'))!.id).toBe('fresh');
+});

@@ -1,4 +1,5 @@
 // Keeps one puzzle built ahead per level, saved in the store, so a new game starts at once.
+import { holds } from '../engine/clues';
 import { LEVELS } from '../engine/levels';
 import type { Level, Puzzle } from '../engine/types';
 import { KEYS, type Store } from './storage';
@@ -21,10 +22,10 @@ export class PuzzleSupply {
 
   /** The ready puzzle if there is one (removed from the reserve), else a fresh build. Always starts the next build ahead. */
   async take(level: Level): Promise<Puzzle> {
-    let puzzle = this.store.get<Puzzle>(KEYS.ready(level));
+    let puzzle = this.ready(level);
     if (!puzzle && this.building.has(level)) {
       await this.building.get(level);
-      puzzle = this.store.get<Puzzle>(KEYS.ready(level));
+      puzzle = this.ready(level);
     }
     if (puzzle) this.store.remove(KEYS.ready(level));
     else puzzle = await this.generate(level, this.randomSeed());
@@ -37,8 +38,21 @@ export class PuzzleSupply {
     for (const level of Object.keys(LEVELS) as Level[]) this.buildAhead(level);
   }
 
+  /**
+   * The saved ready puzzle, unless an older version built it under rules that have changed since (one of its
+   * clues no longer holds for its solution): that one is thrown away.
+   */
+  private ready(level: Level): Puzzle | null {
+    const p = this.store.get<Puzzle>(KEYS.ready(level));
+    if (p && !p.clues.every((clue, person) => holds(clue, person, p.solution, p.layout))) {
+      this.store.remove(KEYS.ready(level));
+      return null;
+    }
+    return p;
+  }
+
   private buildAhead(level: Level): void {
-    if (this.building.has(level) || this.store.get(KEYS.ready(level))) return;
+    if (this.building.has(level) || this.ready(level)) return;
     const job = this.generate(level, this.randomSeed())
       .then(
         (p) => this.store.set(KEYS.ready(level), p),

@@ -5,25 +5,27 @@ export type Floor = 'grass' | 'earth' | 'flagstone' | 'tiles' | 'mosaic' | 'rock
 
 export const FLOORS: readonly Floor[] = ['grass', 'earth', 'flagstone', 'tiles', 'mosaic', 'rock', 'straw', 'carpet', 'brick'];
 
+// At most three rooms of a place share a floor, so an expert board (8 rooms) never looks like one big room.
 const BY_FLOOR: Record<Floor, string[]> = {
-  grass: ['Jardin', 'Allée des cyprès', 'Roseraie', 'Verger', 'Orangerie'],
-  earth: ['Potager', 'Entrepôt', 'Marché aux épices'],
-  flagstone: ['Terrasse', 'Cour', 'Remparts', 'Porche', 'Place de la fontaine', 'Temple du feu', 'Donjon', 'Tour de guet', "Salle d'armes"],
-  tiles: ['Salle du trône', 'Galerie', 'Pavillon', 'Kiosque', 'Salle du conseil', 'Trésor'],
-  mosaic: ['Hammam'],
-  rock: ['Grotte', 'Cachot'],
-  straw: ['Écuries', 'Étable', 'Volière'],
-  carpet: [
-    'Bibliothèque',
-    'Salle des banquets',
-    'Dortoir',
-    'Salle commune',
-    'Maison des conteurs',
-    'Souk des tisserands',
+  grass: ['Jardin', 'Roseraie', 'Verger'],
+  earth: ['Potager', 'Entrepôt', 'Marché aux épices', 'Échoppe du potier', 'Tour de guet'],
+  flagstone: ['Terrasse', 'Cour', 'Remparts', 'Porche', 'Place de la fontaine', "Salle d'armes", 'Allée des cyprès', 'Teinturerie'],
+  tiles: [
+    'Salle du trône',
+    'Galerie',
+    'Pavillon',
+    'Kiosque',
+    'Salle du conseil',
+    'Temple du feu',
+    'Orangerie',
     'Comptoir du changeur',
     'Atelier du joaillier',
   ],
-  brick: ['Cuisines', 'Forge', 'Échoppe du potier', 'Souk des chaudronniers', 'Teinturerie'],
+  mosaic: ['Hammam'],
+  rock: ['Grotte', 'Cachot', 'Donjon'],
+  straw: ['Écuries', 'Étable', 'Volière'],
+  carpet: ['Bibliothèque', 'Salle des banquets', 'Trésor', 'Dortoir', 'Salle commune', 'Maison des conteurs', 'Souk des tisserands'],
+  brick: ['Cuisines', 'Forge', 'Souk des chaudronniers'],
 };
 
 export const FLOOR_OF: Readonly<Record<string, Floor>> = Object.fromEntries(

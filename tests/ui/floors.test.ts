@@ -44,3 +44,11 @@ it('tints grass, flagstone, tiles, carpet and brick with the room colour, not th
   const tinted = FLOORS.filter((f) => floorPattern(f, ROOM_COLOURS[0]).body !== floorPattern(f, ROOM_COLOURS[3]).body);
   expect(tinted).toEqual(['grass', 'flagstone', 'tiles', 'carpet', 'brick']);
 });
+
+it('no place has more than three rooms with the same floor', () => {
+  for (const place of PLACES) {
+    const count = new Map<string, number>();
+    for (const room of place.rooms) count.set(floorOf(room.name), (count.get(floorOf(room.name)) ?? 0) + 1);
+    for (const [floor, k] of count) expect(k, `${place.id}: ${floor}`).toBeLessThanOrEqual(3);
+  }
+});

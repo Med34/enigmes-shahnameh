@@ -63,7 +63,7 @@ function grass(colour: RoomColour): FloorTile {
 
 function flagstone(colour: RoomColour): FloorTile {
   const rng = createRng(2);
-  const stone = mix('#e4d7b8', colour.field, 0.2);
+  const stone = mix('#e4d7b8', colour.field, 0.3);
   const out = [`<rect width="200" height="200" fill="${mix('#a08b66', colour.band, 0.12)}"></rect>`];
   let y = 0;
   for (const h of [52, 48, 50, 50]) {
@@ -170,7 +170,7 @@ function carpet(colour: RoomColour): FloorTile {
 }
 
 function brick(colour: RoomColour): FloorTile {
-  const base = mix('#c97a52', colour.field, 0.25);
+  const base = mix('#c97a52', colour.field, 0.45);
   const [b0, b1, b2, b3] = [0, -0.06, 0.07, -0.03].map((t) => shade(base, t));
   return {
     width: 100,

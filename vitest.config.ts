@@ -12,6 +12,8 @@ export default defineConfig({
         test: {
           name: 'node',
           environment: 'node',
+          // Engine tests search many puzzles: seconds of CPU, about twice as long on a CI runner.
+          testTimeout: 30_000,
           include: ['tests/**/*.test.ts'],
           exclude: [...configDefaults.exclude, 'tests/ui/**'],
         },

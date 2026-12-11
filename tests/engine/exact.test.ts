@@ -1,6 +1,6 @@
 import { describe, expect, it } from 'vitest';
 import { holds, trueClues } from '../../src/engine/clues';
-import { countSolutions, firstSolution } from '../../src/engine/exact';
+import { countSolutions, findSolutions, firstSolution } from '../../src/engine/exact';
 import { generateLayout } from '../../src/engine/layout';
 import { PLACES } from '../../src/engine/places';
 import { createRng } from '../../src/engine/rng';
@@ -40,6 +40,17 @@ describe('countSolutions / firstSolution', () => {
     // same as above, but p2 must be alone: p2 and p3 both sit in room 3 in both solutions → none left
     const clues = [CLUES4[0], CLUES4[1], { kind: 'alone' as const }, { kind: 'edge' as const }];
     expect(countSolutions({ layout: L4, victim: 1, clues }, 10)).toBe(0);
+  });
+
+  it('findSolutions returns the distinct placements themselves, up to the limit', () => {
+    const two = { ...PUZ4, clues: [...CLUES4.slice(0, 3), { kind: 'inRoom', room: 3 } as const] };
+    const found = findSolutions(two);
+    expect(found).toHaveLength(2);
+    expect(found).toContainEqual(SOL4);
+    expect(found[0]).not.toEqual(found[1]);
+    for (const pos of found) two.clues.forEach((c, i) => expect(holds(c, i, pos, L4)).toBe(true));
+    const edges = { layout: L4, victim: 1, clues: [{ kind: 'edge' }, { kind: 'edge' }, { kind: 'edge' }, { kind: 'edge' }] as const };
+    expect(findSolutions({ ...edges, clues: [...edges.clues] }, 3)).toHaveLength(3);
   });
 
   it('respects limit', () =>

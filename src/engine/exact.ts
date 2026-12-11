@@ -92,6 +92,16 @@ export function firstSolution(p: PuzzleCore): number[] | null {
   return found;
 }
 
+/** Up to `limit` solutions (each: cell of every person). */
+export function findSolutions(p: PuzzleCore, limit = 2): number[][] {
+  const out: number[][] = [];
+  search(p, (pos) => {
+    out.push([...pos]);
+    return out.length < limit;
+  });
+  return out;
+}
+
 /** Calls onSolution(pos) for each solution while it returns true. */
 function search(p: PuzzleCore, onSolution: (pos: Int32Array) => boolean): void {
   const { layout, victim } = p;

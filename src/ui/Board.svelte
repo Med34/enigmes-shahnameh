@@ -2,7 +2,7 @@
   // The floor plan: rooms, walls, objects, and the player's marks. Tap and long press are reported per cell.
   import type { Puzzle } from '../engine/types';
   import type { GameState } from '../game/state';
-  import { roomTint } from './palette';
+  import { roomColour } from './palette';
   import { pressHandler } from './press';
 
   interface Props {
@@ -21,25 +21,43 @@
   const layout = $derived(puzzle.layout);
   const n = $derived(layout.size);
 
-  /** Room tint and walls: thick between rooms, a faint line inside a room, none on the outer edge (the frame). */
-  function cellStyle(i: number): string {
+  const WALL = '#2a1c0e';
+  const GOLD = '#e1b552';
+  /** Band and gold widths of a room's carpet border (narrower on the 9×9 board). */
+  const bands = $derived(n > 7 ? [4, 6] : [5, 7]);
+
+  /** Walls between rooms, and the room's carpet border (band over gold) along walls and the frame. */
+  function cellLook(i: number): { style: string; band: string } {
     const r = Math.floor(i / n), c = i % n, room = layout.roomOf[i];
-    const sides = [[-1, 0, 'top'], [1, 0, 'bottom'], [0, -1, 'left'], [0, 1, 'right']] as const;
-    const borders = sides.map(([dr, dc, side]) => {
+    const sides = [[-1, 0, 'top', '0 #px'], [1, 0, 'bottom', '0 -#px'], [0, -1, 'left', '#px 0'], [0, 1, 'right', '-#px 0']] as const;
+    const borders: string[] = [];
+    const lines: string[] = [];
+    const band: string[] = [];
+    const gold: string[] = [];
+    for (const [dr, dc, side, offset] of sides) {
       const rr = r + dr, cc = c + dc;
-      if (rr < 0 || cc < 0 || rr >= n || cc >= n) return `border-${side}:0`;
-      return layout.roomOf[rr * n + cc] !== room
-        ? `border-${side}:1.5px solid var(--wall)`
-        : `border-${side}:.5px solid rgba(91,59,26,.22)`;
-    });
-    return `background:${roomTint(room)};${borders.join(';')}`;
+      const edge = rr < 0 || cc < 0 || rr >= n || cc >= n;
+      const wall = !edge && layout.roomOf[rr * n + cc] !== room;
+      if (wall) borders.push(`border-${side}:1px solid ${WALL}`);
+      // A faint line between two cells of a room, drawn once (by the cell on the left or above).
+      else if (!edge && (side === 'right' || side === 'bottom')) lines.push(`border-${side}:1px solid rgba(42,28,14,.22)`);
+      if (wall || edge) {
+        band.push(`inset ${offset.replace('#', String(bands[0]))} 0 ${roomColour(room).band}`);
+        gold.push(`inset ${offset.replace('#', String(bands[1]))} 0 ${GOLD}`);
+      }
+    }
+    const shadow = band.length ? [`box-shadow:${[...band, ...gold].join(',')}`] : [];
+    return { style: borders.join(';'), band: [...lines, ...shadow].join(';') };
   }
 
   // Built once per puzzle: a handler that outlives re-renders, so a press is never split between two.
   const cells = $derived(
     Array.from({ length: n * n }, (_, i) => ({
       i,
-      style: cellStyle(i),
+      ...cellLook(i),
+      x: (i % n) * 100,
+      y: Math.floor(i / n) * 100,
+      room: layout.roomOf[i],
       object: layout.objects[i],
       press: pressHandler(() => onTap(i), () => onLong(i)),
     })),
@@ -65,6 +83,11 @@
   {#each cells as cell (cell.i)}
     {@const p = occupantOf[cell.i]}
     <div class="cell" data-testid="cell-{cell.i}" style={cell.style} role="gridcell" aria-label={label(cell.i)} {...cell.press}>
+      <!-- One drawing for the whole board: each cell shows its own 100×100 window of it, so floors run on across cells. -->
+      <svg class="floor" viewBox="0 0 100 100" preserveAspectRatio="none" aria-hidden="true">
+        <g transform="translate({-cell.x} {-cell.y})"><rect x={cell.x} y={cell.y} width="100" height="100" fill="url(#floor-{cell.room})" /></g>
+      </svg>
+      <span class="band" style={cell.band}></span>
       {#if cell.object}
         <svg class={cell.object === 'rug' ? 'full' : 'obj'} viewBox="0 0 100 100" aria-hidden="true"><use href="#s-{cell.object}" /></svg>
       {/if}
@@ -91,14 +114,14 @@
     display: grid;
     grid-template-columns: repeat(var(--n), minmax(0, 1fr));
     grid-template-rows: repeat(var(--n), minmax(0, 1fr));
-    width: min(100vw - 12px, 381px);
-    height: min(100vw - 12px, 381px);
-    border: 3px double var(--frame);
-    outline: 1.5px solid var(--wall);
-    outline-offset: -4px;
+    /* The carpet frame: dark border, then gold and red rings drawn outside it. */
+    width: min(100vw - 22px, 371px);
+    height: min(100vw - 22px, 371px);
+    border: 3px solid #2a1c0e;
     box-sizing: border-box;
-    border-radius: 3px;
-    background: var(--wall);
+    border-radius: 2px;
+    background: #2a1c0e;
+    box-shadow: 0 0 0 2px #e1b552, 0 0 0 5px #8e2f1d, 0 6px 14px rgba(59, 42, 23, 0.35);
     touch-action: none;
     user-select: none;
     -webkit-user-select: none;
@@ -111,6 +134,25 @@
     justify-content: center;
     box-sizing: border-box;
     overflow: hidden;
+  }
+  .floor {
+    position: absolute;
+    inset: 0;
+    width: 100%;
+    height: 100%;
+    z-index: 0;
+    pointer-events: none;
+  }
+  .band {
+    position: absolute;
+    inset: 0;
+    box-sizing: border-box;
+    z-index: 1;
+    pointer-events: none;
+  }
+  .cell svg.full,
+  .cell svg.obj {
+    z-index: 2;
   }
   .cell svg.full {
     position: absolute;
@@ -133,7 +175,7 @@
     background-position: center;
     flex: none;
     position: relative;
-    z-index: 2;
+    z-index: 3;
     box-shadow: 0 0 0 2px var(--gold), 0 1px 3px rgba(0, 0, 0, 0.4);
   }
   .tok.victim {
@@ -145,14 +187,15 @@
   .x {
     font-size: 24px;
     line-height: 1;
-    color: #7a4a20;
-    opacity: 0.7;
+    color: #2a1c0e;
+    text-shadow: 0 0 3px #fff8e6, 0 0 6px #fff8e6;
     font-weight: 700;
     position: relative;
+    z-index: 3;
   }
   .notes {
     position: relative;
-    z-index: 1;
+    z-index: 3;
     display: grid;
     grid-template-columns: repeat(3, 1fr);
     gap: 1px;

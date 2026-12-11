@@ -9,7 +9,8 @@
   import ClueDrawer from './ClueDrawer.svelte';
   import { formatTime } from './format';
   import { LEVEL_NAMES } from './labels';
-  import { roomTint } from './palette';
+  import FloorPatterns from './FloorPatterns.svelte';
+  import { roomColour } from './palette';
   import Sprites from './Sprites.svelte';
   import Tray from './Tray.svelte';
 
@@ -104,6 +105,7 @@
 </script>
 
 <Sprites />
+<FloorPatterns rooms={puzzle.layout.rooms} />
 <div class="game">
   <div class="top">
     <a class="back" href="#/" aria-label="Retour">‹</a>
@@ -122,7 +124,11 @@
 
   <div class="legend">
     {#each puzzle.layout.rooms as room, i (i)}
-      <span><i style="background:{roomTint(i)}"></i>{room.name}</span>
+      <span
+        ><svg class="chip" viewBox="0 0 100 100" style="box-shadow:0 0 0 1.5px {roomColour(i).band}" aria-hidden="true"
+          ><rect width="100" height="100" fill="url(#floor-{i})" /></svg
+        >{room.name}</span
+      >
     {/each}
   </div>
 
@@ -224,14 +230,16 @@
     margin: 7px 6px 0;
     color: var(--text);
   }
-  .legend i {
-    display: inline-block;
-    width: 10px;
-    height: 10px;
+  .legend span {
+    display: inline-flex;
+    align-items: center;
+    gap: 5px;
+  }
+  .chip {
+    width: 16px;
+    height: 16px;
+    flex: none;
     border-radius: 3px;
-    margin-right: 4px;
-    vertical-align: -1px;
-    border: 1px solid #5b3b1a66;
   }
   .btns {
     display: flex;

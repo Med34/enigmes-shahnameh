@@ -1,0 +1,29 @@
+/* "Persian miniature" palette (from the validated mockup). */
+:root {
+  --bg: #f3e6c8;
+  --frame: #b8862b;
+  --text: #3b2a17;
+  --muted: #8a6a3f;
+  --title: #a8321e;
+  --wall: #5b3b1a;
+  --lapis: #1f3f7a;
+  --gold: #d4a43a;
+  --victim: #b3261e;
+  --serif: Georgia, 'Times New Roman', serif;
+}
+
+* { box-sizing: border-box; }
+
+html, body {
+  margin: 0;
+  background: var(--bg);
+  color: var(--text);
+  font-family: var(--serif);
+  -webkit-text-size-adjust: 100%;
+  -webkit-tap-highlight-color: transparent;
+}
+
+body {
+  min-height: 100dvh;
+  padding: env(safe-area-inset-top) env(safe-area-inset-right) env(safe-area-inset-bottom) env(safe-area-inset-left);
+}

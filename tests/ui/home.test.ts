@@ -23,3 +23,24 @@ it('offers « Nouvelle version disponible » only once a new version is waiting'
   await fireEvent.click(button);
   expect(apply).toHaveBeenCalledTimes(1);
 });
+
+it('the level button resumes a game in progress; « Nouvelle énigme » starts another', async () => {
+  location.hash = '#/';
+  const onNew = vi.fn();
+  const r = render(Home, { saved: { ...NONE, medium: true }, onNew });
+  expect(r.queryByText('Reprendre')).toBeNull();
+  expect(r.getByText(/partie en cours/)).toBeTruthy();
+  await fireEvent.click(r.getByRole('button', { name: 'Moyen 6×6' }));
+  expect(onNew).not.toHaveBeenCalled();
+  expect(location.hash).toBe('#/play/medium');
+  await fireEvent.click(r.getByRole('button', { name: 'Nouvelle énigme' }));
+  expect(onNew).toHaveBeenCalledWith('medium');
+});
+
+it('without a game in progress, the level button starts one', async () => {
+  const onNew = vi.fn();
+  const r = render(Home, { saved: NONE, onNew });
+  expect(r.queryByRole('button', { name: 'Nouvelle énigme' })).toBeNull();
+  await fireEvent.click(r.getByRole('button', { name: 'Moyen 6×6' }));
+  expect(onNew).toHaveBeenCalledWith('medium');
+});

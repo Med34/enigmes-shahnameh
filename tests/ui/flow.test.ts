@@ -47,14 +47,25 @@ it('warms the supply up at start', () => {
   expect(start(createStore(fakeStorage())).supply.warmUp).toHaveBeenCalled();
 });
 
-it('« Reprendre » appears when a game is saved, and brings it back as it was', async () => {
+it('the level button brings a saved game back as it was', async () => {
   const store = createStore(fakeStorage());
   const saved = apply(apply(newGame(PUZ), { type: 'select', person: 2 }), { type: 'tapCell', cell: 11 });
   store.set(KEYS.current('medium'), saved);
   const r = start(store);
-  await fireEvent.click(r.getByText('Reprendre'));
+  await fireEvent.click(r.getByRole('button', { name: 'Moyen 6×6' }));
   await waitFor(() => expect(r.getByTestId('cell-11').querySelector('.tok')).not.toBeNull());
   expect(r.supply.take).not.toHaveBeenCalled();
+});
+
+it('« Nouvelle énigme » replaces the game in progress', async () => {
+  const store = createStore(fakeStorage());
+  const saved = apply(apply(newGame(PUZ), { type: 'select', person: 2 }), { type: 'tapCell', cell: 11 });
+  store.set(KEYS.current('medium'), saved);
+  const r = start(store);
+  await fireEvent.click(r.getByRole('button', { name: 'Nouvelle énigme' }));
+  await waitFor(() => r.getByTestId('cell-0'));
+  expect(r.getByTestId('cell-11').querySelector('.tok')).toBeNull();
+  expect(r.supply.take).toHaveBeenCalledTimes(1);
 });
 
 it('tells the player to wait while the first puzzle is being built', async () => {
@@ -119,8 +130,8 @@ it('leaving a game keeps every move and the time played so far', async () => {
     await fireEvent.pointerUp(r.getByTestId('cell-11'));
     await vi.advanceTimersByTimeAsync(3000);
     location.hash = '#/';
-    await waitFor(() => r.getByText('Reprendre'));
-    await fireEvent.click(r.getByText('Reprendre'));
+    await waitFor(() => r.getByText(/partie en cours/));
+    await fireEvent.click(r.getByRole('button', { name: 'Moyen 6×6' }));
     await waitFor(() => expect(r.getByTestId('cell-11').querySelector('.tok')).not.toBeNull());
     expect(r.getByText('00:03')).toBeTruthy();
   } finally {

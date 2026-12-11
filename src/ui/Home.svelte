@@ -1,9 +1,11 @@
 <script lang="ts">
-  // Home: a manuscript page behind the title, one button per level, « Reprendre » under a level with a game in progress.
+  // Home: a manuscript page behind the title, one button per level. The button resumes a game in progress;
+  // « Nouvelle énigme » under it starts another.
   import { FOLIOS, folioUrl } from '../data/credits';
   import { LEVELS } from '../engine/levels';
   import type { Level } from '../engine/types';
   import { LEVEL_NAMES } from './labels';
+  import { hrefOf } from './router';
   import { updates } from './updates.svelte';
 
   interface Props {
@@ -26,6 +28,12 @@
     return () => sw?.removeEventListener('controllerchange', onController);
   });
 
+  /** The level button goes back to the game in progress, if any: only « Nouvelle énigme » replaces it. */
+  function open(level: Level) {
+    if (saved[level]) location.hash = hrefOf({ name: 'play', level });
+    else onNew(level);
+  }
+
   let updating = $state(false);
   function update() {
     updating = true;
@@ -41,9 +49,9 @@
     <div class="levels">
       {#each levels as level (level)}
         <div class="lv">
-          <button class="btn" onclick={() => onNew(level)}>{LEVEL_NAMES[level]} {LEVELS[level].size}×{LEVELS[level].size}</button>
+          <button class="btn" onclick={() => open(level)}>{LEVEL_NAMES[level]} {LEVELS[level].size}×{LEVELS[level].size}</button>
           {#if saved[level]}
-            <a class="resume" href="#/play/{level}">Reprendre</a>
+            <p class="ongoing">partie en cours · <button class="new" onclick={() => onNew(level)}>Nouvelle énigme</button></p>
           {/if}
         </div>
       {/each}
@@ -106,10 +114,21 @@
     align-items: center;
     gap: 6px;
   }
-  .resume {
-    font-size: 15px;
+  .ongoing {
+    margin: 0;
+    font-size: 14px;
     font-style: italic;
+    color: var(--muted);
+  }
+  .new {
+    padding: 0;
+    border: 0;
+    background: none;
+    font: inherit;
     font-weight: 700;
+    color: var(--lapis);
+    text-decoration: underline;
+    cursor: pointer;
   }
   nav {
     display: flex;

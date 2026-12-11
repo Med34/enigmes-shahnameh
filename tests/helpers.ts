@@ -37,3 +37,51 @@ export function isWalkable(layout: Layout, cell: number): boolean {
   const o = layout.objects[cell];
   return o === null || WALKABLE[o];
 }
+
+// ---------------------------------------------------------------------------------------------
+// Task 5: random puzzles and hand-made candidate states
+
+import { trueClues } from '../src/engine/clues';
+import { generateLayout } from '../src/engine/layout';
+import type { CandState } from '../src/engine/logic';
+import { PLACES } from '../src/engine/places';
+import { createRng } from '../src/engine/rng';
+import type { PuzzleCore } from '../src/engine/types';
+
+/** Random layout, random valid solution (murderer rule included), one random true clue per person. */
+export function randomPuzzle(seed: number, size: number): { core: PuzzleCore; solution: number[] } {
+  const rng = createRng(seed);
+  for (;;) {
+    const layout = generateLayout(rng, size, PLACES[rng.int(PLACES.length)]);
+    for (let attempt = 0; attempt < 50; attempt++) {
+      const cols = rng.shuffle(Array.from({ length: size }, (_, i) => i));
+      const solution = cols.map((c, r) => r * size + c);
+      if (!solution.every((c) => isWalkable(layout, c))) continue;
+      const victims = solution
+        .map((_, p) => p)
+        .filter((p) => solution.filter((c, q) => q !== p && layout.roomOf[c] === layout.roomOf[solution[p]]).length === 1);
+      if (victims.length === 0) continue;
+      const victim = rng.pick(victims);
+      const clues = solution.map((_, p) => rng.pick(trueClues(p, solution, layout)));
+      return { core: { layout, victim, clues }, solution };
+    }
+  }
+}
+
+/** Candidates = every walkable cell of the given rows, for each person. */
+export function stateWithRows(layout: Layout, rowsPerPerson: number[][]): CandState {
+  const n = layout.size;
+  const core: PuzzleCore = { layout, victim: 0, clues: rowsPerPerson.map(() => ({ kind: 'notInRoom', room: -1 })) };
+  const cand = rowsPerPerson.map((rows) => {
+    const m = new Uint8Array(n * n);
+    for (const r of rows) for (const c of rowCells(layout, r)) if (isWalkable(layout, c)) m[c] = 1;
+    return m;
+  });
+  return { core, cand };
+}
+
+/** Sorted rows where `person` still has a candidate. */
+export function rowsOf(st: CandState, person: number): number[] {
+  const n = st.core.layout.size;
+  return [...new Set([...st.cand[person].keys()].filter((c) => st.cand[person][c]).map((c) => Math.floor(c / n)))].sort((a, b) => a - b);
+}

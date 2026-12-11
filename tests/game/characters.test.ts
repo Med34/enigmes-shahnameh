@@ -1,6 +1,6 @@
 import { describe, expect, it } from 'vitest';
 import { CHARACTER_IDS, CHARACTERS, faceUrl } from '../../src/data/characters';
-import { CREDITS, FOLIOS } from '../../src/data/credits';
+import { CREDITS, FOLIOS, folioUrl } from '../../src/data/credits';
 
 const names = (paths: Record<string, unknown>) => new Set(Object.keys(paths).map((p) => p.split('/').pop()));
 const FACE_FILES = names(import.meta.glob('../../src/assets/faces/*.jpg'));
@@ -37,7 +37,9 @@ describe('manuscript pages and credits', () => {
     for (const f of FOLIOS) {
       expect(FOLIO_FILES.has(f.file), f.file).toBe(true);
       expect(f.caption.length).toBeGreaterThan(0);
+      expect(folioUrl(f.file)).toContain(f.file.replace('.jpg', ''));
     }
+    expect(() => folioUrl('missing.jpg')).toThrow();
   });
 
   it('credits every source: the portraits (Commons) and each page (Met)', () => {

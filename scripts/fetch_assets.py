@@ -10,7 +10,8 @@
 - Faces: each portrait is brought to 196x236 px; an 88 px square around the face centre given in
   scripts/crops.json is enlarged to 128x128 px (JPEG quality 88) -> src/assets/faces/<id>.jpg.
   A portrait without a centre in crops.json is skipped (and reported).
-- Pages: 900 px wide, JPEG quality 80 -> src/assets/folios/<id>.jpg.
+- Pages: the painted side, downloaded 1920 px wide, cut to its ruled frame (box in FOLIOS), at most
+  800 px wide, JPEG quality 76 -> src/assets/folios/<id>.jpg.
 - --sheets DIR also writes contact sheets, to check by eye: the portraits with a 20 px grid
   (to read face centres), then every face.
 """
@@ -39,7 +40,8 @@ THUMB_WIDTH = 960  # one of Wikimedia's standard thumbnail widths
 PORTRAIT_SIZE = (196, 236)
 FACE_BOX = 88
 FACE_SIZE = 128
-FOLIO_WIDTH = 900
+FOLIO_THUMB_WIDTH = 1920
+FOLIO_MAX_WIDTH = 800
 PARCHMENT = (243, 230, 200)
 
 
@@ -97,15 +99,17 @@ DETAILS = {
 }
 
 # id -> Commons file: whole pages of the manuscript, from the Metropolitan Museum of Art (CC0).
+# The painted side of each folio (the MET's DP2602xx photos show the text side), and the box of its
+# ruled frame (painting and text panels, without the illuminated margins) in the FOLIO_THUMB_WIDTH thumbnail.
 FOLIOS = {
-    'kay-kavus-sky': '"Kai Kavus Ascends to the Sky", Folio 134r from the Shahnama (Book of Kings) '
-    'of Shah Tahmasp MET DP260206.jpg',
-    'fereydoun-manouchehr': '"Faridun Embraces Manuchihr", Folio 59v from the Shahnama (Book of Kings) '
-    'of Shah Tahmasp MET DP260191.jpg',
-    'siavash-soudabeh': '"Siyavush Stands Accused by Sudaba before Kai Kavus", Folio 163v from the Shahnama '
-    '(Book of Kings) of Shah Tahmasp MET DP260208.jpg',
-    'rostam-div-king': '"Rustam Brings the Div King to Kai Kavus for Execution", Folio 127v from the Shahnama '
-    '(Book of Kings) of Shah Tahmasp MET DP260204.jpg',
+    'kay-kavus-sky': ('"Kai Kavus Ascends to the Sky", Folio 134r from the Shahnama (Book of Kings) '
+                      'of Shah Tahmasp MET DP107137.jpg', (684, 604, 1736, 2284)),
+    'fereydoun-manouchehr': ('"Faridun Embraces Manuchihr", Folio 59v from the Shahnama (Book of Kings) '
+                             'of Shah Tahmasp MET DP107121.jpg', (236, 656, 1312, 2332)),
+    'siavash-soudabeh': ('"Siyavush Stands Accused by Sudaba before Kai Kavus", Folio 163v from the Shahnama '
+                         '(Book of Kings) of Shah Tahmasp MET DP107139.jpg', (240, 648, 1316, 2256)),
+    'rostam-div-king': ('"Rustam Brings the Div King to Kai Kavus for Execution", Folio 127v from the Shahnama '
+                        '(Book of Kings) of Shah Tahmasp MET DP107135.jpg', (212, 664, 1256, 2328)),
 }
 
 
@@ -144,7 +148,7 @@ def file_urls(files: dict[str, int | None]) -> dict[str, str]:
 
 
 def download_missing() -> None:
-    wanted = {SRC / 'folios' / f'{fid}.jpg': (name, THUMB_WIDTH) for fid, name in FOLIOS.items()}
+    wanted = {SRC / 'folios' / f'{fid}.jpg': (name, FOLIO_THUMB_WIDTH) for fid, (name, _box) in FOLIOS.items()}
     wanted |= {SRC / 'details' / f'{cid}.jpg': (name, THUMB_WIDTH) for cid, (name, _box) in DETAILS.items()}
     wanted |= {SRC / 'portraits' / f'{cid}.png': (name, None) for cid, name in PORTRAITS.items()}
     missing = {dest: source for dest, source in wanted.items() if not dest.exists()}
@@ -217,10 +221,13 @@ def main() -> None:
     print(f'faces: {len(crops)} written to {FACES.relative_to(ROOT)}; no centre yet: {", ".join(missing) or "none"}')
 
     FOLIO_OUT.mkdir(parents=True, exist_ok=True)
-    for fid in FOLIOS:
+    for fid, (_name, box) in FOLIOS.items():
         page = Image.open(SRC / 'folios' / f'{fid}.jpg').convert('RGB')
-        page = page.resize((FOLIO_WIDTH, round(page.height * FOLIO_WIDTH / page.width)), Image.LANCZOS)
-        page.save(FOLIO_OUT / f'{fid}.jpg', quality=80, optimize=True, progressive=True)
+        if box:
+            page = page.crop(box)
+        if page.width > FOLIO_MAX_WIDTH:
+            page = page.resize((FOLIO_MAX_WIDTH, round(page.height * FOLIO_MAX_WIDTH / page.width)), Image.LANCZOS)
+        page.save(FOLIO_OUT / f'{fid}.jpg', quality=76, optimize=True, progressive=True)
     print(f'pages: {len(FOLIOS)} written to {FOLIO_OUT.relative_to(ROOT)}')
 
     if sheets:

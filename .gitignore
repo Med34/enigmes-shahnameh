@@ -2,3 +2,5 @@ node_modules/
 dist/
 .superpowers/
 docs/superpowers/
+# Large downloads (2-3 MB each), fetched again by scripts/fetch_assets.py
+assets-src/folios/

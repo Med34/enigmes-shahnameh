@@ -18,13 +18,13 @@ export const FOLIOS: { file: string; caption: string }[] = [
 const COMMONS = 'https://commons.wikimedia.org/wiki/';
 const FOLIO_PAGES: Record<string, string> = {
   'kay-kavus-sky.jpg':
-    'File:%22Kai_Kavus_Ascends_to_the_Sky%22%2C_Folio_134r_from_the_Shahnama_%28Book_of_Kings%29_of_Shah_Tahmasp_MET_DP260206.jpg',
+    'File:%22Kai_Kavus_Ascends_to_the_Sky%22%2C_Folio_134r_from_the_Shahnama_%28Book_of_Kings%29_of_Shah_Tahmasp_MET_DP107137.jpg',
   'fereydoun-manouchehr.jpg':
-    'File:%22Faridun_Embraces_Manuchihr%22%2C_Folio_59v_from_the_Shahnama_%28Book_of_Kings%29_of_Shah_Tahmasp_MET_DP260191.jpg',
+    'File:%22Faridun_Embraces_Manuchihr%22%2C_Folio_59v_from_the_Shahnama_%28Book_of_Kings%29_of_Shah_Tahmasp_MET_DP107121.jpg',
   'siavash-soudabeh.jpg':
-    'File:%22Siyavush_Stands_Accused_by_Sudaba_before_Kai_Kavus%22%2C_Folio_163v_from_the_Shahnama_%28Book_of_Kings%29_of_Shah_Tahmasp_MET_DP260208.jpg',
+    'File:%22Siyavush_Stands_Accused_by_Sudaba_before_Kai_Kavus%22%2C_Folio_163v_from_the_Shahnama_%28Book_of_Kings%29_of_Shah_Tahmasp_MET_DP107139.jpg',
   'rostam-div-king.jpg':
-    'File:%22Rustam_Brings_the_Div_King_to_Kai_Kavus_for_Execution%22%2C_Folio_127v_from_the_Shahnama_%28Book_of_Kings%29_of_Shah_Tahmasp_MET_DP260204.jpg',
+    'File:%22Rustam_Brings_the_Div_King_to_Kai_Kavus_for_Execution%22%2C_Folio_127v_from_the_Shahnama_%28Book_of_Kings%29_of_Shah_Tahmasp_MET_DP107135.jpg',
 };
 
 export const CREDITS: Credit[] = [
@@ -43,3 +43,12 @@ export const CREDITS: Credit[] = [
     }),
   ),
 ];
+
+const FOLIO_URLS = import.meta.glob<string>('../assets/folios/*.jpg', { eager: true, query: '?url', import: 'default' });
+
+/** URL of a manuscript page (fingerprinted in the build). */
+export function folioUrl(file: string): string {
+  const url = FOLIO_URLS[`../assets/folios/${file}`];
+  if (!url) throw new Error(`no manuscript page "${file}"`);
+  return url;
+}

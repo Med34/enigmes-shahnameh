@@ -70,6 +70,18 @@ describe('undo and time', () => {
     expect(apply(s, { type: 'undo' }).placements).toEqual([0, null, null, null]);
   });
 
+  it('undo takes back board changes only: selections, modes and checks are skipped', () => {
+    let s = placeAll(newGame(P4), [0, null, null, null]); // select 0, place 0
+    s = apply(s, { type: 'select', person: 1 });
+    s = apply(s, { type: 'setMode', mode: 'cross' });
+    s = apply(s, { type: 'verify' });
+    s = apply(s, { type: 'undo' });
+    expect(s.placements[0]).toBeNull(); // one undo reaches the placement
+    expect(s.selected).toBe(1); // and leaves the current selection and mode alone
+    expect(s.mode).toBe('cross');
+    expect(s.history).toEqual([]);
+  });
+
   it('tick adds time without entering the history', () => {
     let s = placeAll(newGame(P4), [0, null, null, null]);
     s = apply(apply(s, { type: 'tick', ms: 1000 }), { type: 'tick', ms: 500 });

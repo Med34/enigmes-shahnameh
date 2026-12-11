@@ -18,10 +18,12 @@ export interface GameState {
   elapsedMs: number;
   failedAccusation: boolean;
   outcome: 'playing' | 'won';
-  history: Snapshot[];
+  /** Earlier boards, for undo. */
+  history: Board[];
 }
 
-type Snapshot = Omit<GameState, 'history' | 'puzzle'>;
+/** What undo takes back. Selection, mode, clock, checks and accusations are not part of it. */
+type Board = Pick<GameState, 'placements' | 'crosses' | 'pencil' | 'wrong'>;
 
 export type Action =
   | { type: 'select'; person: number }
@@ -36,6 +38,9 @@ export type Action =
 
 /** Undo steps kept (the game is saved with its history). */
 const HISTORY_LIMIT = 200;
+
+/** The actions that change the board, hence the ones undo takes back. */
+const BOARD_ACTIONS: ReadonlySet<Action['type']> = new Set(['tapCell', 'longPressCell', 'tapPlaced']);
 
 export function newGame(puzzle: Puzzle): GameState {
   const cells = puzzle.layout.size * puzzle.layout.size;
@@ -65,20 +70,12 @@ export function apply(s: GameState, a: Action): GameState {
   if (a.type === 'undo') {
     const previous = s.history.at(-1);
     if (!previous) return s;
-    // Undo never rewinds the clock, the number of checks or a failed accusation.
-    return {
-      ...s,
-      ...previous,
-      elapsedMs: s.elapsedMs,
-      checks: s.checks,
-      failedAccusation: s.failedAccusation,
-      history: s.history.slice(0, -1),
-    };
+    return { ...s, ...previous, history: s.history.slice(0, -1) };
   }
   const next = step(s, a);
-  if (next === s) return s;
-  const { history: _history, puzzle: _puzzle, ...snapshot } = s;
-  return { ...next, history: [...s.history, snapshot].slice(-HISTORY_LIMIT) };
+  if (next === s || !BOARD_ACTIONS.has(a.type)) return next;
+  const board: Board = { placements: s.placements, crosses: s.crosses, pencil: s.pencil, wrong: s.wrong };
+  return { ...next, history: [...s.history, board].slice(-HISTORY_LIMIT) };
 }
 
 /** The state after `a`, or `s` itself when `a` changes nothing. */

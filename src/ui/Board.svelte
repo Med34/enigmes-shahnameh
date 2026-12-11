@@ -89,7 +89,7 @@
       </svg>
       <span class="band" style={cell.band}></span>
       {#if cell.object}
-        <svg class={cell.object === 'rug' ? 'full' : 'obj'} viewBox="0 0 100 100" aria-hidden="true"><use href="#s-{cell.object}" /></svg>
+        <svg class="obj" viewBox="0 0 100 100" aria-hidden="true"><use href="#s-{cell.object}" /></svg>
       {/if}
       {#if p >= 0}
         <span
@@ -150,17 +150,8 @@
     z-index: 1;
     pointer-events: none;
   }
-  .cell svg.full,
   .cell svg.obj {
     z-index: 2;
-  }
-  .cell svg.full {
-    position: absolute;
-    inset: 1px;
-    width: calc(100% - 2px);
-    height: calc(100% - 2px);
-  }
-  .cell svg.obj {
     position: absolute;
     inset: 2px;
     width: calc(100% - 4px);

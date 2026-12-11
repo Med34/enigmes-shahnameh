@@ -54,3 +54,9 @@ it('never puts a room name into the pattern markup', () => {
   expect(document.querySelector('.floor-defs')).not.toBeNull();
   expect(document.querySelector('.floor-defs img')).toBeNull(); // an <img> would break out of the <svg>, so look in the wrapper
 });
+
+it('loads the drawn objects', () => {
+  render(Game, { puzzle: PUZ });
+  for (const kind of ['rug', 'cushion', 'pool', 'column', 'cypress', 'altar']) expect(document.getElementById(`s-${kind}`), kind).not.toBeNull();
+  expect(document.getElementById('g-cushshine')).not.toBeNull(); // only the drawn set has it
+});

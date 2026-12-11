@@ -40,6 +40,12 @@ it('shows the place and asks who killed the victim', () => {
   expect(r.getByText('Qui a tué Sohrab ?')).toBeTruthy();
 });
 
+it('shows a compass rose with the north at the top', () => {
+  const r = setup();
+  const rose = r.getByRole('img', { name: 'Rose des vents : le nord est en haut' });
+  expect([...rose.querySelectorAll('text')].map((t) => t.textContent).sort()).toEqual(['E', 'N', 'O', 'S']);
+});
+
 it('tapping a portrait then a cell places the person', async () => {
   const r = setup();
   await fireEvent.click(r.getByLabelText('Tahmineh'));

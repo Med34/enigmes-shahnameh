@@ -7,6 +7,7 @@
   import Board from './Board.svelte';
   import { castOf } from './cast';
   import ClueDrawer from './ClueDrawer.svelte';
+  import Compass from './Compass.svelte';
   import { formatTime } from './format';
   import { LEVEL_NAMES } from './labels';
   import FloorPatterns from './FloorPatterns.svelte';
@@ -112,8 +113,11 @@
     <span class="lvl">{LEVEL_NAMES[puzzle.level].toUpperCase()} · {size}×{size}</span>
     <span class="clock">{formatTime(game.elapsedMs)}</span>
   </div>
-  <h1 class="ttl">{puzzle.title}</h1>
-  <p class="sub">Qui a tué {names[puzzle.victim]}&nbsp;?</p>
+  <div class="head">
+    <h1 class="ttl">{puzzle.title}</h1>
+    <p class="sub">Qui a tué {names[puzzle.victim]}&nbsp;?</p>
+    <Compass />
+  </div>
 
   <div class="stage">
     <Board {puzzle} {game} {faces} {names} {showWrong} onTap={tapCell} onLong={(cell) => act({ type: 'longPressCell', cell })} />
@@ -187,6 +191,9 @@
   }
   .clock {
     font-variant-numeric: tabular-nums;
+  }
+  .head {
+    position: relative;
   }
   .ttl {
     text-align: center;

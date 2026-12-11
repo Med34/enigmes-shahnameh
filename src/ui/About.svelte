@@ -12,6 +12,8 @@
     <li>Le plan est découpé en pièces. Chaque ligne et chaque colonne accueille exactement une personne.</li>
     <li>Tapis et coussins accueillent une personne ; bassins, colonnes, cyprès et autels du feu bloquent leur case.</li>
     <li>Chacun, victime comprise, a fait une déposition sur l'endroit où il se trouvait.</li>
+    <li>Le nord est en haut du plan. « Plus au sud que Rostam » : sur une ligne plus basse que la sienne, pas forcément juste en dessous (de même pour le nord, l'est et l'ouest).</li>
+    <li>« Juste à côté » d'un objet : sur une case qui le touche par un côté, dans la même pièce.</li>
     <li>Le coupable est le seul suspect qui se trouvait dans la même pièce que la victime.</li>
     <li>Place tout le monde, puis touche « Accuser » et désigne le coupable. Une seule solution, trouvable sans deviner.</li>
   </ol>

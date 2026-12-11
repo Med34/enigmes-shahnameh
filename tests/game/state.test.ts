@@ -1,19 +1,6 @@
 import { describe, expect, it } from 'vitest';
-import type { Puzzle } from '../../src/engine/types';
 import { allPlaced, apply, newGame, type GameState } from '../../src/game/state';
-import { PUZ4, SOL4 } from '../fixtures';
-
-const P4: Puzzle = {
-  ...PUZ4,
-  id: 'medium-0',
-  seed: 0,
-  level: 'medium',
-  title: 'Test',
-  people: ['a', 'b', 'c', 'd'],
-  murderer: 0,
-  solution: SOL4,
-  rating: { solved: true, maxTier: 1, steps: 4 },
-};
+import { P4, SOL4 } from '../fixtures';
 
 function placeAll(s: GameState, cells: (number | null)[]): GameState {
   cells.forEach((cell, person) => {

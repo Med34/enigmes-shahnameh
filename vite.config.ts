@@ -7,6 +7,8 @@ const BASE = '/enigmes-shahnameh/';
 // https://vite.dev/config/
 export default defineConfig({
   base: BASE,
+  // Module worker (supported by Safari since iOS 15).
+  worker: { format: 'es' },
   plugins: [
     svelte(),
     VitePWA({

@@ -85,3 +85,21 @@ export function rowsOf(st: CandState, person: number): number[] {
   const n = st.core.layout.size;
   return [...new Set([...st.cand[person].keys()].filter((c) => st.cand[person][c]).map((c) => Math.floor(c / n)))].sort((a, b) => a - b);
 }
+
+// ---------------------------------------------------------------------------------------------
+// Task 8: in-memory Web Storage
+
+/** A Storage backed by a Map, standing in for localStorage. */
+export function fakeStorage(): Storage {
+  const m = new Map<string, string>();
+  return {
+    get length() {
+      return m.size;
+    },
+    clear: () => m.clear(),
+    getItem: (k) => m.get(k) ?? null,
+    key: (i) => [...m.keys()][i] ?? null,
+    removeItem: (k) => void m.delete(k),
+    setItem: (k, v) => void m.set(k, String(v)),
+  };
+}

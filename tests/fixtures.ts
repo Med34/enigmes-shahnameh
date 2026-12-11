@@ -1,5 +1,5 @@
 // Hand-checked 4×4 puzzle shared by the engine and game tests.
-import type { Clue, Layout, PuzzleCore } from '../src/engine/types';
+import type { Clue, Layout, Puzzle, PuzzleCore } from '../src/engine/types';
 
 export const L4: Layout = {
   size: 4,
@@ -26,3 +26,16 @@ export const CLUES4: Clue[] = [
 
 /** Unique solution SOL4; the victim is p1, the murderer p0. */
 export const PUZ4: PuzzleCore = { layout: L4, victim: 1, clues: CLUES4 };
+
+/** PUZ4 as a full puzzle, as the game and the supply see it. */
+export const P4: Puzzle = {
+  ...PUZ4,
+  id: 'medium-0',
+  seed: 0,
+  level: 'medium',
+  title: 'Test',
+  people: ['a', 'b', 'c', 'd'],
+  murderer: 0,
+  solution: SOL4,
+  rating: { solved: true, maxTier: 1, steps: 4 },
+};

@@ -2,6 +2,7 @@ import { describe, expect, it } from 'vitest';
 import { holds } from '../../src/engine/clues';
 import { countSolutions } from '../../src/engine/exact';
 import { generatePuzzle } from '../../src/engine/generator';
+import { neighbours4 } from '../../src/engine/grid';
 import { LEVELS } from '../../src/engine/levels';
 import { rate } from '../../src/engine/logic';
 import type { Clue, Puzzle } from '../../src/engine/types';
@@ -35,6 +36,27 @@ describe.each(['medium', 'hard', 'expert'] as const)('%s', (level) => {
 
   it('is deterministic', () => expect(generatePuzzle(level, 7, IDS)).toEqual(generatePuzzle(level, 7, IDS)));
 });
+
+it('beside clues never reach through a wall', () => {
+  // Checked on the layout directly, not through holds(): the object must touch the speaker's cell inside its room.
+  const besideIn = (c: Clue): Clue[] => (c.kind === 'besideObject' ? [c] : c.kind === 'and' ? c.parts.flatMap(besideIn) : []);
+  let seen = 0;
+  for (const level of ['medium', 'hard', 'expert'] as const) {
+    for (let seed = 1; seed <= (level === 'expert' ? 4 : 12); seed++) {
+      const p = generatePuzzle(level, seed, IDS), { size, roomOf, objects } = p.layout;
+      p.clues.forEach((clue, person) => {
+        const cell = p.solution[person];
+        for (const b of besideIn(clue)) {
+          if (b.kind !== 'besideObject') continue;
+          seen++;
+          const near = neighbours4(cell, size).filter((j) => objects[j] === b.object && roomOf[j] === roomOf[cell]);
+          expect(near.length, `${level}-${seed} person ${person}`).toBeGreaterThan(0);
+        }
+      });
+    }
+  }
+  expect(seen).toBeGreaterThan(0);
+}, 120_000);
 
 it('does not give away rows through the order of people', () => {
   // over many puzzles, person 0 must not always sit in row 0

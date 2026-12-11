@@ -14,6 +14,11 @@ describe('holds', () => {
     expect(holds({ kind: 'besideObject', object: 'column' }, 1, SOL4, L4)).toBe(false); // diagonal does not count
   });
 
+  it('beside does not reach through a wall', () => {
+    // Cell 6 (row 1, col 2) is in room 1; the column on cell 10, just below, is in room 3.
+    expect(holds({ kind: 'besideObject', object: 'column' }, 2, [0, 5, 6, 14], L4)).toBe(false);
+  });
+
   it('relations and positions', () => {
     expect(holds({ kind: 'sameRoomAs', other: 3 }, 2, SOL4, L4)).toBe(true);
     expect(holds({ kind: 'notSameRoomAs', other: 3 }, 2, SOL4, L4)).toBe(false);
@@ -33,6 +38,11 @@ describe('holds', () => {
 });
 
 describe('trueClues', () => {
+  it('offers no beside clue across a wall', () => {
+    const cs = trueClues(2, [0, 5, 6, 14], L4);
+    expect(cs.some((c) => c.kind === 'besideObject' || (c.kind === 'and' && c.parts[1].kind === 'besideObject'))).toBe(false);
+  });
+
   it('returns only true clues, never about the speaker', () => {
     for (let p = 0; p < 4; p++) {
       for (const c of trueClues(p, SOL4, L4)) {

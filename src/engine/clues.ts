@@ -16,7 +16,7 @@ export function holds(clue: Clue, person: number, pos: number[], layout: Layout)
     case 'notOnObject':
       return layout.objects[cell] !== clue.object;
     case 'besideObject':
-      return neighbours4(cell, n).some((j) => layout.objects[j] === clue.object);
+      return besideObjects(cell, layout).has(clue.object);
     case 'sameRoomAs':
       return layout.roomOf[cell] === layout.roomOf[pos[clue.other]];
     case 'notSameRoomAs':
@@ -48,6 +48,16 @@ export function isDir(cell: number, other: number, dir: Dir, size: number): bool
   }
 }
 
+/** Objects on a cell that shares a side with `cell` inside the same room: a wall in between breaks "beside". */
+function besideObjects(cell: number, layout: Layout): Set<ObjectKind> {
+  const out = new Set<ObjectKind>();
+  for (const j of neighbours4(cell, layout.size)) {
+    const o = layout.objects[j];
+    if (o !== null && layout.roomOf[j] === layout.roomOf[cell]) out.add(o);
+  }
+  return out;
+}
+
 const isBorderRow = (cell: number, n: number) => rowOf(cell, n) === 0 || rowOf(cell, n) === n - 1;
 const isBorderCol = (cell: number, n: number) => colOf(cell, n) === 0 || colOf(cell, n) === n - 1;
 
@@ -76,12 +86,7 @@ export function trueClues(person: number, solution: number[], layout: Layout): C
   }
   out.push(...notOn);
 
-  const beside = new Set<ObjectKind>();
-  for (const j of neighbours4(cell, n)) {
-    const o = layout.objects[j];
-    if (o !== null) beside.add(o);
-  }
-  const besideClues: Clue[] = [...beside].sort().map((object) => ({ kind: 'besideObject', object }));
+  const besideClues: Clue[] = [...besideObjects(cell, layout)].sort().map((object) => ({ kind: 'besideObject', object }));
   out.push(...besideClues);
 
   for (let q = 0; q < solution.length; q++) {

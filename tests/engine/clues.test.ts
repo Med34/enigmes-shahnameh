@@ -88,7 +88,7 @@ describe('clueText', () => {
     expect(clueText({ kind: 'direction', other: 3, dir: 'east' }, 0, ctx)).toBe("J'étais plus à l'est qu'Esfandiyar.");
     expect(clueText({ kind: 'direction', other: 2, dir: 'west' }, 0, ctx)).toBe("J'étais plus à l'ouest que Tahmineh.");
     expect(clueText({ kind: 'corner' }, 0, ctx)).toBe("J'étais dans un coin.");
-    expect(clueText({ kind: 'edge' }, 2, ctx)).toBe("J'étais contre un mur extérieur.");
+    expect(clueText({ kind: 'edge' }, 2, ctx)).toBe("J'étais au bord du plan.");
     expect(clueText({ kind: 'and', parts: [{ kind: 'inRoom', room: 3 }, { kind: 'besideObject', object: 'column' }] }, 2, ctx))
       .toBe("J'étais dans les écuries, juste à côté de la colonne.");
   });

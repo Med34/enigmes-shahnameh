@@ -204,7 +204,7 @@ function predicate(clue: Exclude<Clue, { kind: 'and' }>, speaker: number, ctx: T
     case 'corner':
       return { negative: false, phrase: 'dans un coin' };
     case 'edge':
-      return { negative: false, phrase: 'contre un mur extérieur' };
+      return { negative: false, phrase: 'au bord du plan' };
   }
 }
 

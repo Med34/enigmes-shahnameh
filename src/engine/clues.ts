@@ -202,7 +202,7 @@ function predicate(clue: Exclude<Clue, { kind: 'and' }>, speaker: number, ctx: T
     case 'alone':
       return { negative: false, phrase: passive ? 'seul dans sa pièce' : `seul${e} dans ma pièce` };
     case 'corner':
-      return { negative: false, phrase: 'dans un coin' };
+      return { negative: false, phrase: 'dans un coin du plan' };
     case 'edge':
       return { negative: false, phrase: 'au bord du plan' };
   }
